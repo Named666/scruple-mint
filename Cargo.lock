@@ -1542,6 +1542,7 @@ dependencies = [
  "tempfile",
  "thiserror",
  "tokio",
+ "tower-http",
  "zeroize",
 ]
 

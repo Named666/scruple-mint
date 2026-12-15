@@ -39,6 +39,7 @@ Non-Rust wallets, `scruple-pay` HTTP `402` gateways, and web/mobile clients can 
 ### HTTPS / Transport Note
 - **Wallet Client (`scruple-cash-wallet` / `scruple-cash`):** Natively supports **`https://` (TLS 1.3 via `rustls` with Mozilla WebPKI root certificates)** out of the box, while still permitting `http://127.0.0.1:...` for local Devnet and integration tests. **Always use `https://`** (e.g., behind Cloudflare Tunnel, Caddy, or Nginx) for all non-loopback endpoints.
 - **Mint Gateway (`scruple-mint-api` / `scruple-mint`):** Remains 100% pure Rust (zero C/C++ or elliptic-curve crates in protocol/server layers) and binds plain HTTP locally (`127.0.0.1:3338`). For public Testnet or production deployments, terminate PQ-TLS (`TLS 1.3` with `X25519MLKEM768`) at a reverse proxy (Cloudflare Tunnel / Caddy / Nginx / Envoy) or expose via **Tor `.onion` hidden services**. Set `trust_forwarded_for: true` in `ApiConfig` (or `--trust-forwarded-for` on `scruple-mint serve`) only when running behind a trusted reverse proxy so per-IP rate limiting keys off the real client IP.
+- **Browser Wallets:** The public API router allows cross-origin `GET` and `POST` requests and JSON preflight requests (`OPTIONS`) for arbitrary origins. Browser wallets hosted on a separate domain can contact each public guardian directly. CORS does not authenticate requests. Private guardian-to-guardian routes remain outside the public router's CORS layer.
 
 ---
 

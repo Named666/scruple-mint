@@ -19,6 +19,7 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use tokio::net::TcpListener;
 use tokio::sync::{watch, Mutex as AsyncMutex};
+use tower_http::cors::{Any, CorsLayer};
 
 use scruple_cash_core::{
     compute_melt_bind_digest_with_refund, compute_swap_bind_digest, parse_bech32m_for_network,
@@ -417,6 +418,18 @@ where
         .fallback(handle_not_found)
         .method_not_allowed_fallback(handle_method_not_allowed)
         .layer(DefaultBodyLimit::max(max_body))
+        // The public mint API is used directly by browser wallets on other origins.
+        // Apply CORS here before optionally merging private, authenticated peer routes.
+        .layer(
+            CorsLayer::new()
+                .allow_origin(Any)
+                .allow_methods([
+                    axum::http::Method::GET,
+                    axum::http::Method::POST,
+                    axum::http::Method::OPTIONS,
+                ])
+                .allow_headers(Any),
+        )
         .with_state(state);
 
     match maybe_driver {
